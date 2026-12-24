@@ -5,18 +5,19 @@ window.ArcadeRegistry.register({
   icon: '🚀',
   color: '#f72585',
   accent: '#00bbf9',
-  desc: 'Pesawat tempur neon melawan gelombang armada alien & boss.',
+  desc: 'Pesawat tempur neon melawan gelombang armada alien & cruiser.',
+  controls: 'none',
   controlsHint: 'Tahan & geser jari untuk bermanuver (Auto-Fire aktif)',
   init(canvas, ctx, api) {
-    let w = canvas.width, h = canvas.height;
+    let w = api.w, h = api.h;
     let score = 0, wave = 1, hp = 100;
     let player = { x: w / 2, y: h - 80, weaponLv: 1, fireTimer: 0 };
     let targetPos = { x: w / 2, y: h - 80 };
     let bullets = [], enemyBullets = [], enemies = [], particles = [], stars = [], orbs = [];
     let paused = false, over = false, animId = null, lastTime = 0, spawnTimer = 0;
 
-    for (let i = 0; i < 45; i++) {
-      stars.push({ x: Math.random() * w, y: Math.random() * h, spd: 40 + Math.random() * 140, sz: 1 + Math.random() * 2 });
+    for (let i = 0; i < 55; i++) {
+      stars.push({ x: Math.random() * w, y: Math.random() * h, spd: 40 + Math.random() * 170, sz: 1 + Math.random() * 2.2 });
     }
 
     function onMove(e) {
@@ -31,18 +32,18 @@ window.ArcadeRegistry.register({
     canvas.addEventListener('mousemove', onMove);
 
     function spawnEnemyWave() {
-      const count = Math.min(4 + wave, 9);
+      const count = Math.min(4 + wave, 10);
       for (let i = 0; i < count; i++) {
         const isCruiser = wave >= 2 && i % 3 === 0;
         enemies.push({
-          x: 35 + ((w - 70) / Math.max(1, count - 1)) * i,
-          y: -30 - (i % 2) * 35,
-          vx: (Math.random() - 0.5) * 90,
-          vy: isCruiser ? 65 + wave * 6 : 110 + wave * 10,
+          x: 34 + ((w - 68) / Math.max(1, count - 1)) * i,
+          y: -30 - (i % 2) * 38,
+          vx: (Math.random() - 0.5) * 95,
+          vy: isCruiser ? 64 + wave * 6 : 108 + wave * 10,
           hp: isCruiser ? 3 + Math.floor(wave / 2) : 1,
           r: isCruiser ? 20 : 14,
           color: isCruiser ? '#fee440' : '#f72585',
-          shootCd: 1.2 + Math.random() * 1.5
+          shootCd: 1.1 + Math.random() * 1.4
         });
       }
     }
@@ -50,8 +51,20 @@ window.ArcadeRegistry.register({
     function boom(x, y, color, count = 14) {
       for (let i = 0; i < count; i++) {
         const a = Math.random() * Math.PI * 2;
-        const s = 50 + Math.random() * 180;
+        const s = 55 + Math.random() * 190;
         particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.45, color });
+      }
+    }
+
+    function damagePlayer(dmg) {
+      hp -= dmg;
+      api.sfx.play('explode');
+      api.shake(8);
+      api.vibrate(70);
+      if (hp <= 0) {
+        hp = 0;
+        over = true;
+        api.gameOver(score);
       }
     }
 
@@ -66,7 +79,6 @@ window.ArcadeRegistry.register({
         if (s.y > h) { s.y = 0; s.x = Math.random() * w; }
       }
 
-      // Auto fire
       player.fireTimer -= dt;
       if (player.fireTimer <= 0) {
         player.fireTimer = 0.16;
@@ -82,7 +94,7 @@ window.ArcadeRegistry.register({
       if (enemies.length === 0 && spawnTimer <= 0) {
         spawnEnemyWave();
         wave++;
-        spawnTimer = 1.2;
+        spawnTimer = 1.1;
       }
 
       for (let i = bullets.length - 1; i >= 0; i--) {
@@ -100,11 +112,10 @@ window.ArcadeRegistry.register({
 
         en.shootCd -= dt;
         if (en.shootCd <= 0 && en.y > 20 && en.y < h * 0.65) {
-          en.shootCd = Math.max(1.1, 2.4 - wave * 0.1);
-          enemyBullets.push({ x: en.x, y: en.y + en.r, vy: 250 + wave * 12 });
+          en.shootCd = Math.max(1.05, 2.35 - wave * 0.1);
+          enemyBullets.push({ x: en.x, y: en.y + en.r, vy: 255 + wave * 12 });
         }
 
-        // Hit by player bullet
         for (let j = bullets.length - 1; j >= 0; j--) {
           const b = bullets[j];
           if (Math.hypot(b.x - en.x, b.y - en.y) < en.r + 6) {
@@ -113,10 +124,11 @@ window.ArcadeRegistry.register({
             if (en.hp <= 0) {
               boom(en.x, en.y, en.color, 16);
               api.sfx.play('explode');
-              api.vibrate(25);
+              api.shake(3);
+              api.vibrate(22);
               score += 40 * wave;
               api.setScore(score);
-              if (Math.random() < 0.18) {
+              if (Math.random() < 0.2) {
                 orbs.push({ x: en.x, y: en.y, type: Math.random() < 0.5 ? 'UPG' : 'HEAL' });
               }
               enemies.splice(i, 1);
@@ -172,87 +184,75 @@ window.ArcadeRegistry.register({
       }
     }
 
-    function damagePlayer(dmg) {
-      hp -= dmg;
-      api.sfx.play('explode');
-      api.vibrate(70);
-      if (hp <= 0) {
-        hp = 0;
-        over = true;
-        api.gameOver(score);
-      }
-    }
-
     function draw() {
-      ctx.fillStyle = '#050712';
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#040611');
+      bg.addColorStop(1, '#100622');
+      ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
-      // Stars
-      ctx.fillStyle = 'rgba(255,255,255,0.55)';
-      for (const s of stars) ctx.fillRect(s.x, s.y, s.sz, s.sz * 2.5);
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      for (const s of stars) ctx.fillRect(s.x, s.y, s.sz, s.sz * 2.4);
 
       // Shield bar
-      ctx.fillStyle = 'rgba(255,255,255,0.12)';
-      ctx.fillRect(16, 14, 110, 8);
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.beginPath(); ctx.roundRect(14, 14, 114, 10, 5); ctx.fill();
       ctx.fillStyle = hp > 35 ? '#00f5d4' : '#f72585';
-      ctx.fillRect(16, 14, 1.1 * hp, 8);
+      ctx.beginPath(); ctx.roundRect(14, 14, Math.max(0, 1.14 * hp), 10, 5); ctx.fill();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`WAVE ${Math.max(1, wave - 1)}`, w - 14, 23);
 
-      // Player Ship (Neon Triangle Jet)
+      // Player Jet
       ctx.save();
       ctx.translate(player.x, player.y);
-      ctx.shadowBlur = 16;
-      ctx.shadowColor = '#00f5d4';
+      ctx.fillStyle = 'rgba(0,245,212,0.28)';
+      ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f72585';
+      ctx.beginPath(); ctx.moveTo(-6, 13); ctx.lineTo(0, 24 + Math.random() * 8); ctx.lineTo(6, 13); ctx.fill();
       ctx.fillStyle = '#00f5d4';
       ctx.beginPath();
-      ctx.moveTo(0, -22);
-      ctx.lineTo(18, 16);
-      ctx.lineTo(0, 8);
-      ctx.lineTo(-18, 16);
-      ctx.closePath();
+      ctx.moveTo(0, -22); ctx.lineTo(18, 16); ctx.lineTo(0, 8); ctx.lineTo(-18, 16); ctx.closePath();
       ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.ellipse(0, -2, 4, 8, 0, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
-      // Player Bullets
       ctx.fillStyle = '#00bbf9';
-      for (const b of bullets) ctx.fillRect(b.x - 2, b.y - 10, 4, 14);
+      for (const b of bullets) ctx.fillRect(b.x - 2, b.y - 10, 4, 15);
 
-      // Enemy Bullets
       ctx.fillStyle = '#fee440';
       for (const eb of enemyBullets) {
         ctx.beginPath(); ctx.arc(eb.x, eb.y, 4.5, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Enemies
       for (const en of enemies) {
-        ctx.save();
-        ctx.shadowBlur = 14;
-        ctx.shadowColor = en.color;
+        ctx.fillStyle = en.color + '28';
+        ctx.beginPath(); ctx.arc(en.x, en.y, en.r + 4, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = en.color;
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.8;
         ctx.beginPath();
         ctx.moveTo(en.x, en.y + en.r);
         ctx.lineTo(en.x + en.r, en.y - en.r * 0.7);
         ctx.lineTo(en.x - en.r, en.y - en.r * 0.7);
         ctx.closePath();
         ctx.stroke();
-        ctx.restore();
       }
 
-      // Orbs
       for (const o of orbs) {
         ctx.fillStyle = o.type === 'UPG' ? '#fee440' : '#00f5d4';
-        ctx.beginPath(); ctx.arc(o.x, o.y, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(o.x, o.y, 11.5, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#050811';
         ctx.font = 'bold 9px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(o.type === 'UPG' ? 'W+' : '+HP', o.x, o.y + 3);
       }
 
-      // Particles
       for (const p of particles) {
         ctx.globalAlpha = Math.max(0, p.life / 0.45);
         ctx.fillStyle = p.color;
-        ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+        ctx.fillRect(p.x - 2.2, p.y - 2.2, 4.4, 4.4);
       }
       ctx.globalAlpha = 1;
     }
@@ -261,10 +261,7 @@ window.ArcadeRegistry.register({
       if (!lastTime) lastTime = ts;
       const dt = Math.min(0.04, (ts - lastTime) / 1000);
       lastTime = ts;
-      if (!paused && !over) {
-        update(dt);
-        draw();
-      }
+      if (!paused && !over) { update(dt); draw(); }
       animId = requestAnimationFrame(loop);
     }
 

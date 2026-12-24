@@ -6,9 +6,10 @@ window.ArcadeRegistry.register({
   color: '#00f5d4',
   accent: '#fee440',
   desc: 'Susun balok prisma neon bercahaya & ledakkan baris penuh.',
+  controls: 'none',
   controlsHint: 'Tap: Putar • Swipe Kiri/Kanan: Geser • Swipe Bawah: Jatuhkan',
   init(canvas, ctx, api) {
-    let w = canvas.width, h = canvas.height;
+    let w = api.w, h = api.h;
     const COLS = 10, ROWS = 18;
     let board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
     const SHAPES = [
@@ -27,14 +28,10 @@ window.ArcadeRegistry.register({
 
     function spawnPiece() {
       const s = SHAPES[Math.floor(Math.random() * SHAPES.length)];
-      cur = {
-        m: s.m.map(r => [...r]),
-        c: s.c,
-        x: Math.floor((COLS - s.m[0].length) / 2),
-        y: 0
-      };
+      cur = { m: s.m.map(r => [...r]), c: s.c, x: Math.floor((COLS - s.m[0].length) / 2), y: 0 };
       if (collides(cur.x, cur.y, cur.m)) {
         api.sfx.play('explode');
+        api.shake(8);
         api.vibrate(80);
         over = true;
         api.gameOver(score);
@@ -56,18 +53,12 @@ window.ArcadeRegistry.register({
     function rotate() {
       if (!cur) return;
       const rot = cur.m[0].map((_, idx) => cur.m.map(row => row[idx]).reverse());
-      if (!collides(cur.x, cur.y, rot)) {
-        cur.m = rot;
-        api.sfx.play('click');
-      }
+      if (!collides(cur.x, cur.y, rot)) { cur.m = rot; api.sfx.play('click'); }
     }
 
     function move(dx) {
       if (!cur) return;
-      if (!collides(cur.x + dx, cur.y, cur.m)) {
-        cur.x += dx;
-        api.sfx.play('click');
-      }
+      if (!collides(cur.x + dx, cur.y, cur.m)) { cur.x += dx; api.sfx.play('click'); }
     }
 
     function hardDrop() {
@@ -79,9 +70,7 @@ window.ArcadeRegistry.register({
     function lockPiece() {
       for (let r = 0; r < cur.m.length; r++) {
         for (let c = 0; c < cur.m[r].length; c++) {
-          if (cur.m[r][c] && cur.y + r >= 0) {
-            board[cur.y + r][cur.x + c] = cur.c;
-          }
+          if (cur.m[r][c] && cur.y + r >= 0) board[cur.y + r][cur.x + c] = cur.c;
         }
       }
       api.sfx.play('hit');
@@ -99,7 +88,8 @@ window.ArcadeRegistry.register({
       if (cleared > 0) {
         score += [0, 100, 300, 500, 800][cleared] || 1000;
         api.setScore(score);
-        api.sfx.play('powerup');
+        api.sfx.play('combo');
+        api.shake(4);
         api.vibrate(40);
         dropInterval = Math.max(0.2, dropInterval - 0.02);
       }
@@ -116,13 +106,9 @@ window.ArcadeRegistry.register({
       const t = e.changedTouches ? e.changedTouches[0] : e;
       const dx = t.clientX - touchStart.x;
       const dy = t.clientY - touchStart.y;
-      if (Math.abs(dx) < 16 && Math.abs(dy) < 16) {
-        rotate();
-      } else if (Math.abs(dx) > Math.abs(dy)) {
-        move(dx > 0 ? 1 : -1);
-      } else if (dy > 28) {
-        hardDrop();
-      }
+      if (Math.abs(dx) < 16 && Math.abs(dy) < 16) rotate();
+      else if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1);
+      else if (dy > 28) hardDrop();
       touchStart = null;
     }
 
@@ -140,34 +126,36 @@ window.ArcadeRegistry.register({
       }
     }
 
+    function drawBlock(x, y, sz, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.roundRect(x + 1.5, y + 1.5, sz - 3, sz - 3, 4); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      ctx.fillRect(x + 4, y + 3.5, sz - 8, Math.max(2, sz * 0.16));
+    }
+
     function draw() {
       ctx.fillStyle = '#060914';
       ctx.fillRect(0, 0, w, h);
 
-      const cell = Math.min(Math.floor((w - 32) / COLS), Math.floor((h - 60) / ROWS));
-      const boardW = cell * COLS;
-      const boardH = cell * ROWS;
+      const cell = Math.min(Math.floor((w - 28) / COLS), Math.floor((h - 46) / ROWS));
+      const boardW = cell * COLS, boardH = cell * ROWS;
       const ox = Math.floor((w - boardW) / 2);
-      const oy = Math.floor((h - boardH) / 2) - 8;
+      const oy = Math.floor((h - boardH) / 2);
 
-      // Board border & grid
-      ctx.strokeStyle = 'rgba(0, 245, 212, 0.35)';
+      ctx.strokeStyle = 'rgba(0, 245, 212, 0.38)';
       ctx.lineWidth = 2;
       ctx.strokeRect(ox - 2, oy - 2, boardW + 4, boardH + 4);
 
-      ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.045)';
       ctx.lineWidth = 1;
       for (let r = 0; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
           ctx.strokeRect(ox + c * cell, oy + r * cell, cell, cell);
-          if (board[r][c]) {
-            drawBlock(ox + c * cell, oy + r * cell, cell, board[r][c]);
-          }
+          if (board[r][c]) drawBlock(ox + c * cell, oy + r * cell, cell, board[r][c]);
         }
       }
 
       if (cur) {
-        // Ghost preview
         let gy = cur.y;
         while (!collides(cur.x, gy + 1, cur.m)) gy++;
         ctx.globalAlpha = 0.22;
@@ -177,8 +165,6 @@ window.ArcadeRegistry.register({
           }
         }
         ctx.globalAlpha = 1;
-
-        // Active piece
         for (let r = 0; r < cur.m.length; r++) {
           for (let c = 0; c < cur.m[r].length; c++) {
             if (cur.m[r][c]) drawBlock(ox + (cur.x + c) * cell, oy + (cur.y + r) * cell, cell, cur.c);
@@ -187,25 +173,11 @@ window.ArcadeRegistry.register({
       }
     }
 
-    function drawBlock(x, y, sz, color) {
-      ctx.save();
-      ctx.shadowBlur = 8;
-      ctx.shadowColor = color;
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.roundRect(x + 1.5, y + 1.5, sz - 3, sz - 3, 4);
-      ctx.fill();
-      ctx.restore();
-    }
-
     function loop(ts) {
       if (!lastTime) lastTime = ts;
       const dt = Math.min(0.05, (ts - lastTime) / 1000);
       lastTime = ts;
-      if (!paused && !over) {
-        update(dt);
-        draw();
-      }
+      if (!paused && !over) { update(dt); draw(); }
       animId = requestAnimationFrame(loop);
     }
 

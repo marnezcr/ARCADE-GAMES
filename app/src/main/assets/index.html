@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Neon Arcade Hub</title>
   <link rel="stylesheet" href="css/hub.css" />
 </head>
@@ -17,7 +17,7 @@
         <div class="logo-badge">⚡</div>
         <div>
           <h1>NEON ARCADE</h1>
-          <p class="subtitle">OFFLINE 60FPS COLLECTION</p>
+          <p class="subtitle">OFFLINE 60FPS • 12 GAME KOLEKSI</p>
         </div>
       </div>
       <div class="header-actions">
@@ -32,12 +32,13 @@
       </div>
       <div class="stat-pill">
         <span class="stat-label">KOLEKSI</span>
-        <span id="gameCountVal" class="stat-value magenta">6 GAME</span>
+        <span id="gameCountVal" class="stat-value magenta">12 GAME</span>
       </div>
     </section>
 
     <nav class="filter-tabs" id="filterTabs">
       <button class="tab active" data-cat="ALL">SEMUA</button>
+      <button class="tab" data-cat="CLASSIC">CLASSIC</button>
       <button class="tab" data-cat="ACTION">ACTION</button>
       <button class="tab" data-cat="SHOOTER">SHOOTER</button>
       <button class="tab" data-cat="REFLEX">REFLEX</button>
@@ -47,7 +48,7 @@
     <main id="gamesGrid" class="games-grid"></main>
 
     <footer class="hub-footer">
-      <span>MCR ARCADE ENGINE • 100% OFFLINE</span>
+      <span>MCR ARCADE ENGINE v2.0 • 100% OFFLINE</span>
     </footer>
   </div>
 
@@ -65,9 +66,34 @@
       <button id="btnPauseGame" class="hud-btn">❚❚</button>
     </div>
 
-    <div class="canvas-wrap">
+    <div class="canvas-wrap" id="canvasWrap">
       <canvas id="gameCanvas"></canvas>
       <div id="controlsHint" class="controls-hint"></div>
+
+      <!-- Multi-touch Virtual Controls Layer -->
+      <div id="virtualControls" class="v-controls hidden">
+        <!-- Left Cluster -->
+        <div id="vLeftCluster" class="v-cluster v-left">
+          <div id="vDpadCross" class="v-dpad">
+            <button class="v-btn v-up" data-key="up" aria-label="Atas">▲</button>
+            <div class="v-dpad-mid">
+              <button class="v-btn v-dir" data-key="left" aria-label="Kiri">◀</button>
+              <div class="v-dpad-core"></div>
+              <button class="v-btn v-dir" data-key="right" aria-label="Kanan">▶</button>
+            </div>
+            <button class="v-btn v-down" data-key="down" aria-label="Bawah">▼</button>
+          </div>
+          <div id="vLRRow" class="v-lr-row">
+            <button class="v-btn v-lr" data-key="left" aria-label="Kiri">◀</button>
+            <button class="v-btn v-lr" data-key="right" aria-label="Kanan">▶</button>
+          </div>
+        </div>
+
+        <!-- Right Cluster -->
+        <div id="vRightCluster" class="v-cluster v-right">
+          <button id="vJumpBtn" class="v-btn v-jump" data-key="jump" aria-label="Lompat">A</button>
+        </div>
+      </div>
     </div>
 
     <!-- PAUSE / GAME OVER OVERLAY -->
@@ -90,7 +116,15 @@
   <script src="js/audio.js"></script>
   <script src="js/registry.js"></script>
 
-  <!-- Games Collection -->
+  <!-- Classic Collection (NEW) -->
+  <script src="js/games/super-plumber.js"></script>
+  <script src="js/games/neon-kong.js"></script>
+  <script src="js/games/pac-maze.js"></script>
+  <script src="js/games/vector-pinball.js"></script>
+  <script src="js/games/hexa-stack.js"></script>
+  <script src="js/games/astro-blaster.js"></script>
+
+  <!-- Original Arcade Collection -->
   <script src="js/games/neon-breaker.js"></script>
   <script src="js/games/star-vanguard.js"></script>
   <script src="js/games/cyber-runner.js"></script>

@@ -6,12 +6,13 @@ window.ArcadeRegistry.register({
   color: '#9b5de5',
   accent: '#00f5d4',
   desc: 'Balik arah orbit & lompat cincin untuk menghindari dinding laser.',
-  controlsHint: 'Tap Kiri/Kanan untuk balik arah • Tap cepat untuk pindah cincin',
+  controls: 'none',
+  controlsHint: 'Tap Kiri: Balik arah orbit • Tap Kanan: Pindah cincin',
   init(canvas, ctx, api) {
-    let w = canvas.width, h = canvas.height;
-    let angle = 0, dir = 1, ringIdx = 0; // 0 = inner, 1 = outer
+    let w = api.w, h = api.h;
+    let angle = 0, dir = 1, ringIdx = 0;
     let currentRadius = 56;
-    let barriers = []; // { radius, startAng, gapSize, speed }
+    let barriers = [];
     let score = 0, spawnCd = 0, pulse = 0;
     let paused = false, over = false, animId = null, lastTime = 0;
 
@@ -45,7 +46,7 @@ window.ArcadeRegistry.register({
       pulse = (pulse + dt * 5) % (Math.PI * 2);
 
       angle = normalizeAngle(angle + dir * dt * 2.9);
-      const targetR = ringIdx === 0 ? 54 : 88;
+      const targetR = ringIdx === 0 ? 54 : 90;
       currentRadius += (targetR - currentRadius) * Math.min(1, dt * 16);
 
       spawnCd -= dt;
@@ -75,13 +76,13 @@ window.ArcadeRegistry.register({
           if (diff > Math.PI) diff = Math.PI * 2 - diff;
           if (diff > b.gapWidth / 2) {
             api.sfx.play('explode');
+            api.shake(9);
             api.vibrate(80);
             over = true;
             api.gameOver(Math.floor(score));
             return;
           }
         }
-
         if (b.radius < 22) barriers.splice(i, 1);
       }
     }
@@ -92,61 +93,51 @@ window.ArcadeRegistry.register({
 
       const cx = w / 2, cy = h / 2;
 
-      // Guide rings
-      ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.11)';
       ctx.lineWidth = 1.5;
-      [54, 88].forEach(r => {
+      [54, 90].forEach(r => {
         ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
       });
 
-      // Pulsing Core
-      const coreR = 22 + Math.sin(pulse) * 3;
-      ctx.save();
-      ctx.shadowBlur = 20;
-      ctx.shadowColor = '#9b5de5';
+      const coreR = 22 + Math.sin(pulse) * 3.5;
+      ctx.fillStyle = 'rgba(155,93,229,0.28)';
+      ctx.beginPath(); ctx.arc(cx, cy, coreR + 10, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#9b5de5';
       ctx.beginPath(); ctx.arc(cx, cy, coreR, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
 
-      // Incoming Laser Arcs
       for (const b of barriers) {
-        ctx.save();
-        ctx.shadowBlur = 12;
-        ctx.shadowColor = '#f72585';
-        ctx.strokeStyle = '#f72585';
-        ctx.lineWidth = 7;
+        ctx.strokeStyle = 'rgba(247,37,133,0.32)';
+        ctx.lineWidth = 13;
         ctx.beginPath();
         ctx.arc(cx, cy, b.radius, b.gapCenter + b.gapWidth / 2, b.gapCenter + Math.PI * 2 - b.gapWidth / 2);
         ctx.stroke();
-        ctx.restore();
+
+        ctx.strokeStyle = '#f72585';
+        ctx.lineWidth = 6.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, b.radius, b.gapCenter + b.gapWidth / 2, b.gapCenter + Math.PI * 2 - b.gapWidth / 2);
+        ctx.stroke();
       }
 
-      // Player Orbiter
       const px = cx + Math.cos(angle) * currentRadius;
       const py = cy + Math.sin(angle) * currentRadius;
-      ctx.save();
-      ctx.shadowBlur = 16;
-      ctx.shadowColor = '#00f5d4';
+      ctx.fillStyle = 'rgba(0,245,212,0.35)';
+      ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#00f5d4';
       ctx.beginPath(); ctx.arc(px, py, 8.5, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
 
-      // Touch zone labels at bottom
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('↺ BALIK ARAH', w * 0.25, h - 42);
-      ctx.fillText('◎ PINDAH CINCIN', w * 0.75, h - 42);
+      ctx.fillText('↺ BALIK ARAH', w * 0.25, h - 38);
+      ctx.fillText('◎ PINDAH CINCIN', w * 0.75, h - 38);
     }
 
     function loop(ts) {
       if (!lastTime) lastTime = ts;
       const dt = Math.min(0.04, (ts - lastTime) / 1000);
       lastTime = ts;
-      if (!paused && !over) {
-        update(dt);
-        draw();
-      }
+      if (!paused && !over) { update(dt); draw(); }
       animId = requestAnimationFrame(loop);
     }
 

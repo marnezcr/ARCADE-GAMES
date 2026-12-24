@@ -1,16 +1,23 @@
-# Neon Arcade Hub (Android Offline WebView + GitHub Actions)
+# Neon Arcade Hub v2.0 (12 Game Offline • GitHub Actions Ready)
 
-1 APK ringan (~2–3 MB) 100% offline berisi **6 game arcade HTML5/Canvas grafis neon 60FPS** dengan efek suara synth Web Audio, getaran native Android, dan simpan High Score lokal.
+1 APK Android ringan (~2–3 MB), **100% offline**, **tanpa tambahan dependency Gradle apa pun** (`kotlin-bom:1.8.22` sudah terpasang), berisi **12 game arcade HTML5/Canvas grafis neon 60FPS** dengan rendering HiDPI, screen shake, efek suara Web Audio synth, getaran native Android, dan multi-touch virtual D-Pad.
 
-## Koleksi Game Bawaan
-1. **Neon Breaker** — Brick breaker neon dengan Multi-Ball, Wide Paddle & Laser.
-2. **Star Vanguard** — Space Shoot 'em Up pesawat tempur neon & upgrade senjata.
-3. **Cyber Runner 3D** — Endless runner 3 jalur perspektif 3D synthwave.
-4. **Plasma Serpent** — Ular plasma bercahaya dengan portal dinding.
-5. **Orbit Pulse** — Reflex arcade lompat cincin & balik arah orbit.
-6. **Prism Drop** — Puzzle balok prisma neon dengan ghost preview.
+## Daftar 12 Game
+### Classic (Baru — dengan Virtual D-Pad / Kontrol Sentuh)
+1. **Super Plumber** — Side-scrolling platformer ala Mario Bros (3 level, pipa neon, blok `?`, koin, perisai, stomping musuh, portal finish).
+2. **Neon Kong** — Tower climbing ala Donkey Kong (girder miring, tangga laser, tong plasma berguling, palu pemukul, 3 level).
+3. **Neon Pac-Maze** — Maze chase ala Pac-Man (4 ghost dengan AI berbeda, Power Orb, warp tunnel, bonus buah, D-Pad & swipe).
+4. **Vector Pinball** — Meja pinball neon fisika sub-step (3 pop bumper, slingshot, flipper kiri/kanan, plunger, ball saver, multiplier).
+5. **Hexa Stack** — Puzzle hexagon berputar (match 3+ warna berantai, shockwave partikel).
+6. **Astro Blaster** — Twin-stick / auto-aim neon space shooter (asteroid pecah, drone pengejar, tombol EMP Blast).
 
-## Cara Build APK Otomatis di GitHub Actions
-1. Ekstrak ZIP ini dan `git push` ke repository GitHub baru (`main` atau `master`).
-2. Buka tab **Actions** di GitHub → workflow **Build Arcade Hub APK** otomatis berjalan (±1–2 menit).
-3. Unduh `MCR-Arcade-Hub.apk` di bagian **Artifacts** dan langsung install di Android.
+### Original Collection (Upgrade HiDPI & Polish)
+7. **Neon Breaker** — Brick breaker neon (Multi-Ball, Wide Paddle, Laser).
+8. **Star Vanguard** — Space shoot 'em up pesawat tempur & upgrade senjata.
+9. **Cyber Runner 3D** — Endless runner 3 jalur perspektif 3D synthwave.
+10. **Plasma Serpent** — Ular plasma bercahaya dengan portal dinding.
+11. **Orbit Pulse** — Reflex arcade lompat cincin & balik arah orbit.
+12. **Prism Drop** — Puzzle balok prisma neon dengan ghost preview.
+
+## Build APK Otomatis di GitHub Actions
+Push seluruh isi folder ini ke repository GitHub (`main` / `master`). Workflow `.github/workflows/build-apk.yml` otomatis menghasilkan **`MCR-Arcade-Hub.apk`** di tab **Actions → Artifacts**.
