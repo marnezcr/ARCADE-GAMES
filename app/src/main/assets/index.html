@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Neon Arcade Hub</title>
+  <link rel="stylesheet" href="css/hub.css" />
+</head>
+<body>
+  <!-- Background Ambient Canvas -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- HUB VIEW -->
+  <div id="hubView" class="view active">
+    <header class="hub-header">
+      <div class="brand">
+        <div class="logo-badge">⚡</div>
+        <div>
+          <h1>NEON ARCADE</h1>
+          <p class="subtitle">OFFLINE 60FPS COLLECTION</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btnSound" class="icon-btn" title="Suara">🔊</button>
+      </div>
+    </header>
+
+    <section class="stats-bar">
+      <div class="stat-pill">
+        <span class="stat-label">TOTAL SKOR</span>
+        <span id="totalScoreVal" class="stat-value cyan">0</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-label">KOLEKSI</span>
+        <span id="gameCountVal" class="stat-value magenta">6 GAME</span>
+      </div>
+    </section>
+
+    <nav class="filter-tabs" id="filterTabs">
+      <button class="tab active" data-cat="ALL">SEMUA</button>
+      <button class="tab" data-cat="ACTION">ACTION</button>
+      <button class="tab" data-cat="SHOOTER">SHOOTER</button>
+      <button class="tab" data-cat="REFLEX">REFLEX</button>
+      <button class="tab" data-cat="PUZZLE">PUZZLE</button>
+    </nav>
+
+    <main id="gamesGrid" class="games-grid"></main>
+
+    <footer class="hub-footer">
+      <span>MCR ARCADE ENGINE • 100% OFFLINE</span>
+    </footer>
+  </div>
+
+  <!-- GAME STAGE VIEW -->
+  <div id="gameView" class="view">
+    <div class="game-hud">
+      <button id="btnBackHub" class="hud-btn">← MENU</button>
+      <div class="hud-center">
+        <span id="hudGameTitle" class="hud-title">GAME</span>
+        <div class="hud-scores">
+          <span>SKOR: <strong id="hudScore">0</strong></span>
+          <span>BEST: <strong id="hudBest">0</strong></span>
+        </div>
+      </div>
+      <button id="btnPauseGame" class="hud-btn">❚❚</button>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas"></canvas>
+      <div id="controlsHint" class="controls-hint"></div>
+    </div>
+
+    <!-- PAUSE / GAME OVER OVERLAY -->
+    <div id="gameOverlay" class="overlay hidden">
+      <div class="overlay-card">
+        <div id="overlayBadge" class="overlay-badge">PAUSED</div>
+        <h2 id="overlayTitle">GAME PAUSED</h2>
+        <p id="overlayScoreText" class="overlay-score">SKOR: 0</p>
+        <p id="overlayBestText" class="overlay-best">REKOR TERBAIK: 0</p>
+        <div class="overlay-actions">
+          <button id="btnResume" class="btn-primary">LANJUTKAN</button>
+          <button id="btnRestart" class="btn-accent">MAIN LAGI</button>
+          <button id="btnOverlayHome" class="btn-ghost">KEMBALI KE HUB</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Scripts -->
+  <script src="js/audio.js"></script>
+  <script src="js/registry.js"></script>
+
+  <!-- Games Collection -->
+  <script src="js/games/neon-breaker.js"></script>
+  <script src="js/games/star-vanguard.js"></script>
+  <script src="js/games/cyber-runner.js"></script>
+  <script src="js/games/plasma-snake.js"></script>
+  <script src="js/games/orbit-pulse.js"></script>
+  <script src="js/games/prism-drop.js"></script>
+
+  <!-- Hub Controller -->
+  <script src="js/hub.js"></script>
+</body>
+</html>
